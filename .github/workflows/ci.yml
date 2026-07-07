@@ -1,0 +1,49 @@
+# CI for this repository: every control ships validated.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: ShellCheck
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          find . -name '*.sh' -not -path './.git/*' -print0 \
+            | xargs -0 shellcheck --severity=style
+
+      - name: Install OPA
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /usr/local/bin/opa \
+            "https://openpolicyagent.org/downloads/v1.5.1/opa_linux_amd64_static"
+          chmod +x /usr/local/bin/opa
+
+      - name: OPA check + policy unit tests
+        run: |
+          set -euo pipefail
+          opa check policies/
+          opa test policies/ -v
+
+      - name: Validate JSON
+        run: |
+          set -euo pipefail
+          find . -name '*.json' -not -path './.git/*' -print0 \
+            | xargs -0 -I{} sh -c 'jq empty "{}" && echo "OK {}"'
+
+      - name: Validate workflow YAML (actionlint)
+        run: |
+          set -euo pipefail
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          ./actionlint -color

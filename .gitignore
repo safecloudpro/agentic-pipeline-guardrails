@@ -1,0 +1,34 @@
+# ==============================================================================
+# SafeCloud.PRO — Agentic Pipeline Guardrails .gitignore
+# Keeps secrets, audit logs, and per-run artifacts out of the public repo.
+# ==============================================================================
+
+# --- Secrets & configuration ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# --- Agent run artifacts ---
+agent-audit.log
+*.log
+*.log.egress
+input.json
+files.json
+reviews_raw.json
+approvals.json
+checkruns_raw.json
+checks.json
+
+# --- OS & editor trash ---
+.DS_Store
+._*
+Thumbs.db
+*~
+.vscode/
+.idea/
+
+# --- Python ---
+__pycache__/
+*.pyc

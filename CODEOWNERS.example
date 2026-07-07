@@ -1,0 +1,20 @@
+# CODEOWNERS — human ownership of the control surfaces.
+# Copy to .github/CODEOWNERS and replace the team handles.
+#
+# With "require code owner reviews" enabled in branch protection, no PR —
+# agent or human — touches these paths without the owning team's approval.
+# This is the line that stops an agent from amending its own rules.
+
+# The rules the agent is judged by
+/policies/           @your-org/security-team
+
+# The workflows that run the agent and the gates
+/.github/            @your-org/security-team
+
+# The agent's capability surface and sandbox
+/mcp/                @your-org/security-team
+/runner/             @your-org/security-team
+
+# Ownership of ownership
+/CODEOWNERS          @your-org/security-team
+/.github/CODEOWNERS  @your-org/security-team

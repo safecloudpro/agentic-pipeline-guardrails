@@ -1,0 +1,65 @@
+# Agent Run Sandbox — template for executing a coding agent as a locked-down CI job.
+#
+# Principles enforced here:
+#   * least-privilege GITHUB_TOKEN (contents:read only; the agent pushes via
+#     its own bot identity, never via the workflow token)
+#   * no ambient cloud credentials — the job gets exactly the secrets named,
+#     which for an agent run should be the model API key and nothing else
+#   * every action pinned to a full commit SHA (agents can PR workflow edits;
+#     tags are mutable, SHAs are not)
+#   * egress restricted through runner/agent-wrapper.sh proxy mode
+#   * hard timeout so a looping agent can't burn a self-hosted runner
+#
+# This is a manually-dispatched template. Wire it to your task source
+# (issue comment, schedule, repository_dispatch) once you've reviewed it.
+
+name: Agent Run (sandboxed)
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Task prompt for the agent"
+        required: true
+        type: string
+
+permissions:
+  contents: read   # the agent's OWN identity opens PRs; this token cannot
+
+concurrency:
+  group: agent-run
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The ONLY secret an agent run receives. No AWS keys, no deploy tokens.
+      ANTHROPIC_API_KEY: ${{ secrets.AGENT_MODEL_API_KEY }}
+    steps:
+      - name: Checkout working copy
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false   # do not leave the workflow token on disk
+
+      - name: Run agent inside the wrapper
+        env:
+          AGENT_TASK: ${{ inputs.task }}
+        run: |
+          set -euo pipefail
+          chmod +x runner/agent-wrapper.sh
+          # Proxy-mode egress control + env scrubbing + audit log.
+          ./runner/agent-wrapper.sh \
+            --allowlist runner/egress-allowlist.txt \
+            --timeout 1500 \
+            --log agent-audit.log \
+            -- your-agent-cli --task "$AGENT_TASK"
+
+      - name: Upload audit log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: agent-audit-log
+          path: agent-audit.log
+          retention-days: 90

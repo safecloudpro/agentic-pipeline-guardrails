@@ -1,0 +1,125 @@
+# Agent PR Gates — policy-enforced merge gate for agent-authored pull requests.
+#
+# Copy this file plus the policies/ directory into your repository, then make
+# "Agent PR Gates / policy-verdict" a required status check on the protected
+# branch (already present in policies/branch-protection.json).
+#
+# The gate collects facts the agent cannot forge (author, approvals, diff
+# scope, scanner verdicts) and lets OPA decide. Humans own the policy file
+# via CODEOWNERS; the agent is judged by rules it cannot edit.
+
+name: Agent PR Gates
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+# The gate needs to read everything and write nothing.
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+
+concurrency:
+  group: agent-gates-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # Comma-separated machine identities your agents use.
+  # Keep in sync with .env.example / your org variable.
+  AGENT_LOGINS: ${{ vars.AGENT_LOGINS || 'safecloud-agent[bot]' }}
+
+jobs:
+  policy-verdict:
+    name: policy-verdict
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (policy files only, from the BASE branch)
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          # Evaluate the policy as it exists on the target branch, not as the
+          # PR proposes to rewrite it.
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: |
+            policies
+          sparse-checkout-cone-mode: false
+
+      - name: Install OPA
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /usr/local/bin/opa \
+            "https://openpolicyagent.org/downloads/v1.5.1/opa_linux_amd64_static"
+          chmod +x /usr/local/bin/opa
+          opa version
+
+      - name: Collect PR facts
+        id: facts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          author="$(gh pr view "$PR" -R "$REPO" --json author -q .author.login)"
+
+          # Files touched (paginated).
+          gh api --paginate "repos/$REPO/pulls/$PR/files" -q '.[].filename' \
+            | jq -R . | jq -s . > files.json
+
+          # Human approvals from users with maintain/admin/write push access,
+          # counted only for the latest review per reviewer.
+          gh api --paginate "repos/$REPO/pulls/$PR/reviews" > reviews_raw.json
+          jq '[group_by(.user.login)[] | max_by(.submitted_at)
+               | select(.state == "APPROVED")
+               | {login: .user.login, association: .author_association}]' \
+            reviews_raw.json > approvals.json
+
+          # Latest check runs on the PR head (scanner verdicts live here).
+          gh api --paginate \
+            "repos/$REPO/commits/${{ github.event.pull_request.head.sha }}/check-runs" \
+            -q '.check_runs' > checkruns_raw.json
+          jq 'flatten | [.[] | {name, status, conclusion}]' checkruns_raw.json > checks.json
+
+          jq -n \
+            --arg author "$author" \
+            --arg agents "$AGENT_LOGINS" \
+            --argjson files "$(cat files.json)" \
+            --argjson approvals "$(cat approvals.json)" \
+            --argjson checks "$(cat checks.json)" \
+            --argjson additions "${{ github.event.pull_request.additions }}" \
+            --argjson deletions "${{ github.event.pull_request.deletions }}" \
+            '{
+              author: $author,
+              agent_logins: ($agents | split(",") | map(gsub("^\\s+|\\s+$"; ""))),
+              files: $files,
+              approvals: $approvals,
+              checks: $checks,
+              additions: $additions,
+              deletions: $deletions
+            }' > input.json
+
+          echo "Facts collected:"; jq . input.json
+
+      - name: Evaluate policy
+        run: |
+          set -euo pipefail
+          opa check policies/
+          opa test policies/ -v
+
+          result="$(opa eval -f json -d policies/agent_pr.rego -i input.json \
+                    'data.safecloud.agent_pr')"
+          echo "$result" | jq '.result[0].expressions[0].value'
+
+          allow="$(echo "$result" | jq -r '.result[0].expressions[0].value.allow')"
+          echo "$result" | jq -r '.result[0].expressions[0].value.deny_reasons[]?' \
+            | sed 's/^/::error title=Agent PR Gate::/'
+
+          if [ "$allow" != "true" ]; then
+            echo "::error::Agent PR blocked by policy. See reasons above."
+            exit 1
+          fi
+          echo "Policy verdict: ALLOW"

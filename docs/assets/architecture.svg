@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 880 736" role="img" aria-label="SafeCloud.PRO agentic pipeline control plane" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5FA8DC"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#E07070"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="736" rx="16" fill="#0B2545"/>
+
+  <text x="440" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">SafeCloud.PRO — Agentic Pipeline Control Plane</text>
+  <text x="440" y="66" text-anchor="middle" font-size="13" fill="#B9CCE0">Prompts are requests · These five tiers are facts</text>
+
+  <!-- Agent -->
+  <rect x="290" y="86" width="300" height="46" rx="8" fill="#123561" stroke="#2C4A73"/>
+  <text x="440" y="106" text-anchor="middle" font-size="14" font-weight="600" fill="#FFFFFF">🤖 Coding Agent</text>
+  <text x="440" y="124" text-anchor="middle" font-size="11" fill="#B9CCE0">Claude Code · Copilot agent · custom MCP agent</text>
+
+  <line x1="440" y1="132" x2="440" y2="158" stroke="#5FA8DC" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 1 Identity -->
+  <rect x="120" y="162" width="640" height="76" rx="10" fill="#1B6CA8"/>
+  <text x="140" y="188" font-size="15" font-weight="700" fill="#FFFFFF">1 · Identity</text>
+  <text x="140" y="208" font-size="12" fill="#DCEBF7">Dedicated machine identity (GitHub App / fine-grained bot) — never a human PAT</text>
+  <text x="140" y="226" font-size="12" fill="#DCEBF7">Repo-scoped · expiring · no org admin · no secrets access</text>
+
+  <line x1="440" y1="238" x2="440" y2="262" stroke="#5FA8DC" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 2 Permission -->
+  <rect x="120" y="266" width="640" height="76" rx="10" fill="#123561" stroke="#2C4A73"/>
+  <text x="140" y="292" font-size="15" font-weight="700" fill="#FFFFFF">2 · Permission (platform-enforced)</text>
+  <text x="140" y="312" font-size="12" fill="#DCEBF7">Branch protection: enforce_admins · code-owner reviews · no force push · linear history</text>
+  <text x="140" y="330" font-size="12" fill="#DCEBF7">GITHUB_TOKEN read-only by default · agent can open PRs, can never merge one</text>
+
+  <line x1="440" y1="342" x2="440" y2="366" stroke="#5FA8DC" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 3 Execution -->
+  <rect x="120" y="370" width="640" height="76" rx="10" fill="#123561" stroke="#2C4A73"/>
+  <text x="140" y="396" font-size="15" font-weight="700" fill="#FFFFFF">3 · Execution (agent-wrapper.sh)</text>
+  <text x="140" y="416" font-size="12" fill="#DCEBF7">env -i scrubbing — no ambient cloud credentials · hard timeout · SHA-pinned actions</text>
+  <text x="140" y="434" font-size="12" fill="#DCEBF7">Egress allowlist: model API + named registries — everything else denied &amp; logged</text>
+
+  <line x1="440" y1="446" x2="440" y2="470" stroke="#5FA8DC" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 4 Review -->
+  <rect x="120" y="474" width="640" height="76" rx="10" fill="#123561" stroke="#2C4A73"/>
+  <text x="140" y="500" font-size="15" font-weight="700" fill="#FFFFFF">4 · Review (OPA policy gate)</text>
+  <text x="140" y="520" font-size="12" fill="#DCEBF7">Human approval required · sensitive paths need two · failed scanners block · size cap</text>
+  <text x="140" y="538" font-size="12" fill="#DCEBF7">Policy evaluated from the base branch — the agent is judged by rules it cannot edit</text>
+
+  <line x1="440" y1="550" x2="440" y2="574" stroke="#5FA8DC" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 5 Audit -->
+  <rect x="120" y="578" width="640" height="76" rx="10" fill="#0E4D64" stroke="#1B6CA8"/>
+  <text x="140" y="604" font-size="15" font-weight="700" fill="#FFFFFF">5 · Audit (evidence the agent can't erase)</text>
+  <text x="140" y="624" font-size="12" fill="#DCEBF7">API-sourced activity reports · hash-chained run logs · anomaly detection</text>
+  <text x="140" y="642" font-size="12" fill="#DCEBF7">verify-guardrails.sh: continuous posture checks, JSON for SOC 2 / ISO 42001 evidence</text>
+
+  <!-- Blocked path annotation -->
+  <line x1="790" y1="200" x2="790" y2="616" stroke="#E07070" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="796" y="404" font-size="11" fill="#E07070" transform="rotate(90 796 404)" text-anchor="middle">merge · secrets · infra mutation — forbidden at every tier</text>
+
+  <text x="440" y="700" text-anchor="middle" font-size="12" fill="#8FB3D4">Each tier assumes the one above it has already been talked around · safecloud.pro</text>
+</svg>

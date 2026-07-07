@@ -1,0 +1,20 @@
+# Egress allowlist for agent runs — one domain per line, subdomains included.
+# Everything not listed is denied and logged. Keep this file short: every
+# entry is an exfiltration channel you have chosen to accept.
+
+# Model API
+api.anthropic.com
+
+# Source forge (the agent's own bot identity pushes branches / opens PRs)
+github.com
+api.github.com
+codeload.github.com
+objects.githubusercontent.com
+raw.githubusercontent.com
+
+# Package registries — trim to the ecosystems you actually build
+registry.npmjs.org
+pypi.org
+files.pythonhosted.org
+proxy.golang.org
+sum.golang.org

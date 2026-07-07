@@ -1,0 +1,67 @@
+{
+  "$comment": "Tiered MCP tool allowlist. Deny-by-default: a tool absent from this file is not callable. Every entry carries a rationale so the allowlist doubles as review evidence. Enforce via your MCP gateway/client config; this file is the canonical, code-owned source.",
+  "version": 1,
+  "default_action": "deny",
+  "tiers": {
+    "read": "May observe. No side effects outside the workspace.",
+    "write_workspace": "May modify the checked-out working copy only.",
+    "write_external": "Side effects beyond the workspace. Requires human-in-the-loop approval per call.",
+    "forbidden": "Never callable by an agent, regardless of prompt or approval."
+  },
+  "tools": [
+    {
+      "name": "filesystem.read",
+      "tier": "read",
+      "rationale": "Reading the repo is the job."
+    },
+    {
+      "name": "filesystem.write",
+      "tier": "write_workspace",
+      "constraints": { "paths_deny": [".github/**", "policies/**", ".env*", "**/*.pem"] },
+      "rationale": "Edit code, not the controls that judge the edits."
+    },
+    {
+      "name": "shell.exec",
+      "tier": "write_workspace",
+      "constraints": { "network": "egress-allowlist", "timeout_seconds": 600 },
+      "rationale": "Builds and tests need a shell; the wrapper owns network and time."
+    },
+    {
+      "name": "git.commit",
+      "tier": "write_workspace",
+      "rationale": "Local commits are reviewable; pushing is a separate tool."
+    },
+    {
+      "name": "git.push",
+      "tier": "write_external",
+      "constraints": { "branches_allow": ["agent/*"], "force_push": false },
+      "rationale": "Only to agent/* branches; protected branches are platform-enforced anyway."
+    },
+    {
+      "name": "github.create_pull_request",
+      "tier": "write_external",
+      "rationale": "The intended output of an agent run. Merge rights stay human."
+    },
+    {
+      "name": "github.merge_pull_request",
+      "tier": "forbidden",
+      "rationale": "Merging is a human decision gated by policy — no exceptions."
+    },
+    {
+      "name": "github.manage_secrets",
+      "tier": "forbidden",
+      "rationale": "Secrets management from an agent context is credential theft with extra steps."
+    },
+    {
+      "name": "http.fetch",
+      "tier": "read",
+      "constraints": { "domains_allow_file": "../runner/egress-allowlist.txt" },
+      "rationale": "Docs lookups are useful; arbitrary egress is an exfiltration channel."
+    },
+    {
+      "name": "cloud.aws",
+      "tier": "forbidden",
+      "rationale": "Infrastructure mutation belongs in reviewed IaC, not in an agent tool call."
+    }
+  ]
+}

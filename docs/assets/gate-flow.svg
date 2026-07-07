@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 880 480" role="img" aria-label="Agent PR lifecycle through the policy gate" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5FA8DC"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3FA26B"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#E07070"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="480" rx="16" fill="#0B2545"/>
+
+  <text x="440" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Agent PR Lifecycle — Where the Gates Sit</text>
+
+  <!-- Row 1 -->
+  <rect x="40" y="80" width="220" height="66" rx="10" fill="#123561" stroke="#2C4A73"/>
+  <text x="150" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">🤖 Agent run (sandboxed)</text>
+  <text x="150" y="126" text-anchor="middle" font-size="11" fill="#B9CCE0">scrubbed env · egress allowlist · timeout</text>
+
+  <line x1="260" y1="113" x2="320" y2="113" stroke="#5FA8DC" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="324" y="80" width="220" height="66" rx="10" fill="#123561" stroke="#2C4A73"/>
+  <text x="434" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">Push to agent/* branch</text>
+  <text x="434" y="126" text-anchor="middle" font-size="11" fill="#B9CCE0">bot identity · protected branches refuse it</text>
+
+  <line x1="544" y1="113" x2="604" y2="113" stroke="#5FA8DC" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="608" y="80" width="230" height="66" rx="10" fill="#123561" stroke="#2C4A73"/>
+  <text x="723" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">Open pull request</text>
+  <text x="723" y="126" text-anchor="middle" font-size="11" fill="#B9CCE0">scanners + policy gate trigger</text>
+
+  <line x1="723" y1="146" x2="723" y2="186" stroke="#5FA8DC" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Gate box -->
+  <rect x="180" y="190" width="660" height="130" rx="12" fill="#1B6CA8"/>
+  <text x="510" y="218" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">⚖ Policy verdict — OPA · policies/agent_pr.rego (from the base branch)</text>
+  <text x="210" y="246" font-size="12" fill="#DCEBF7">✓ ≥1 trusted human approval — agents can't approve agents, nobody approves themselves</text>
+  <text x="210" y="268" font-size="12" fill="#DCEBF7">✓ sensitive paths (.github/, policies/, IaC, lockfiles) → two human approvals</text>
+  <text x="210" y="290" font-size="12" fill="#DCEBF7">✓ no failed security checks · ✓ diff small enough for a human to actually read</text>
+
+  <!-- Facts input -->
+  <rect x="40" y="210" width="110" height="90" rx="10" fill="#0E4D64" stroke="#1B6CA8"/>
+  <text x="95" y="238" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">GitHub API</text>
+  <text x="95" y="256" text-anchor="middle" font-size="10" fill="#B9CCE0">author · files</text>
+  <text x="95" y="272" text-anchor="middle" font-size="10" fill="#B9CCE0">approvals</text>
+  <text x="95" y="288" text-anchor="middle" font-size="10" fill="#B9CCE0">check runs</text>
+  <line x1="150" y1="255" x2="176" y2="255" stroke="#5FA8DC" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Outcomes -->
+  <line x1="360" y1="320" x2="300" y2="376" stroke="#E07070" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="120" y="380" width="300" height="60" rx="10" fill="#5A2430" stroke="#E07070"/>
+  <text x="270" y="405" text-anchor="middle" font-size="13" font-weight="600" fill="#FFB3B3">✗ DENY — merge blocked</text>
+  <text x="270" y="424" text-anchor="middle" font-size="11" fill="#E0A9A9">reasons annotated on the PR · required check stays red</text>
+
+  <line x1="660" y1="320" x2="720" y2="376" stroke="#3FA26B" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="500" y="380" width="340" height="60" rx="10" fill="#14432E" stroke="#3FA26B"/>
+  <text x="670" y="405" text-anchor="middle" font-size="13" font-weight="600" fill="#9FE0BC">✓ ALLOW — human presses merge</text>
+  <text x="670" y="424" text-anchor="middle" font-size="11" fill="#8FC9A9">audit trail: API-sourced, hash-chained, agent-proof</text>
+
+  <text x="440" y="464" text-anchor="middle" font-size="11" fill="#8FB3D4">github.com/safecloudpro/agentic-pipeline-guardrails · safecloud.pro</text>
+</svg>
